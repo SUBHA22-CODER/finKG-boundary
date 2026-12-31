@@ -57,7 +57,7 @@ Validated by `ExperimentConfig` (`src/config.py`) with `extra="forbid"` (unknown
 
 ## Output Artifacts
 
-Under `<output>/runs/`:
+Under `<output>/runs/` (`india_label_audit.csv`, `cases.json` and `kg_graph.json` are gitignored because they contain or derive from dataset text):
 
 | File | Description |
 |---|---|

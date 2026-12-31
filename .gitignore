@@ -18,6 +18,9 @@ scratch/
 *.duckdb.wal
 artifacts/mock/
 artifacts/local-mock/
+artifacts/runs/**/india_label_audit.csv
+artifacts/runs/**/cases.json
+artifacts/runs/**/kg_graph.json
 *.aux
 *.log
 *.out

@@ -13,7 +13,7 @@ This document summarizes the security posture, data-handling rules, and threat b
 
 - **Third-party text in caches and exports:**
   - `artifacts/finkg.duckdb` stores full prompts, LLM responses, and dataset text from live runs and is gitignored (`*.duckdb`).
-  - `artifacts/runs/india_label_audit.csv` and `artifacts/runs/*/cases.json` also contain dataset text snippets from `kdave/Indian_Financial_News` and/or Financial PhraseBank. Review upstream dataset licensing before redistributing forks or publishing new runs.
+  - `artifacts/runs/india_label_audit.csv` and `artifacts/runs/*/cases.json` contain dataset text from `kdave/Indian_Financial_News` and/or Financial PhraseBank, and `artifacts/runs/*/kg_graph.json` holds facts extracted from it. All three are gitignored. Review upstream dataset licensing before sharing them.
 - **No PII intended:** The benchmark operates on public financial news datasets and synthetic fictional company statements (`src/data/fixture.json`). Do not feed confidential, proprietary, or regulated personal financial data into external OpenAI-compatible APIs without appropriate agreements.
 
 ## Code and Input Safety

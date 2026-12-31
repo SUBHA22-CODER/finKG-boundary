@@ -258,7 +258,7 @@ This arm is an adaptation, not an exact replication. It uses `bge-small-en-v1.5`
 
 ## Limitations
 
-- The dataset card for the Indian split says that its labels came from a GPT tool for Google Sheets. Audit `artifacts/runs/india_label_audit.csv` by hand before drawing conclusions about hypothesis 1.
+- The dataset card for the Indian split says that its labels came from a GPT tool for Google Sheets. Each run writes `artifacts/runs/india_label_audit.csv`. Audit it by hand before drawing conclusions about hypothesis 1.
 - SenticNet coverage has gaps. SenticNet 9 has no entry for "bankruptcy", so the enricher maps it to "bankrupt". The ticker "RELIANCE.NS" matches the common word "reliance" (+0.925).
 - SenticNet polarity describes general language. It scores "bank" at -0.858 and "default" at +0.648. It also scores words inside company names, such as "Falster Pumps" at -0.839.
 - LLM-KG-RAG and Sentic-KG-RAG differ in both enrichment and prompting stages. Only the comparison with Scaffold-KG-RAG isolates SenticNet.
@@ -269,7 +269,7 @@ This arm is an adaptation, not an exact replication. It uses `bge-small-en-v1.5`
 
 ## Data and licences
 
-The code is under the MIT licence in [LICENSE](LICENSE). The licence does not cover the datasets or SenticNet. PhraseBank is CC BY-NC-SA 3.0. SenticNet is free for non-commercial use only. The Indian news dataset states no licence. The DuckDB file contains dataset text once a live run finishes, so `.gitignore` excludes it. `artifacts/runs/india_label_audit.csv` and the `cases.json` files contain dataset text too, so check the terms before publishing them. The bundled fixture is synthetic and its companies are fictional.
+The code is under the MIT licence in [LICENSE](LICENSE). The licence does not cover the datasets or SenticNet. PhraseBank is CC BY-NC-SA 3.0. SenticNet is free for non-commercial use only. The Indian news dataset states no licence. The DuckDB file contains dataset text once a live run finishes, so `.gitignore` excludes it. `india_label_audit.csv` and the `cases.json` files contain dataset text too, and the `kg_graph.json` files hold facts extracted from it, so they are not in this repository. Each run writes them under `artifacts/runs/`. The bundled fixture is synthetic and its companies are fictional.
 
 ## Contributing and Security
 
