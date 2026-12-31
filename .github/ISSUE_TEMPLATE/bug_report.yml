@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a defect in the benchmark pipeline, metrics, or trace viewer
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste API keys, `.env` contents, or restricted dataset text into public issues.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clear summary of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact command(s) and configuration used (prefer `--mock` when reproducible offline).
+      placeholder: |
+        python run_benchmark.py --mock --limit 30 --output artifacts/local-mock
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or traceback
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and provider/model (if live).
+      placeholder: Windows 11, Python 3.12, mock backend
+    validations:
+      required: true

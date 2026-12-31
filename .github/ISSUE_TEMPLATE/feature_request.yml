@@ -1,0 +1,23 @@
+name: Feature or experiment request
+description: Propose a new evaluation arm, metric, ablation, or engineering improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or research question
+      description: What limitation, hypothesis, or workflow gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the design, affected modules, and expected outputs or metrics.
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: Verification plan
+      description: How should this be tested offline with `MockBackend` and `pytest`?

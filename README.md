@@ -6,11 +6,97 @@ FinKG-Boundary tests whether explicit symbolic evidence makes a large language m
 
 The benchmark is designed to extend the knowledge-graph RAG of Huang et al. (ICDMW 2025) from Western to Indian financial news. It also asks whether the pressure effect reported by Huang et al. (COLM 2026) carries over to subjective financial sentiment in larger models served through an API.
 
+## Table of Contents
+
+- [Hypotheses](#hypotheses)
+- [Architecture](#architecture)
+- [Key Features](#key-features)
+- [Tech Stack and Repository Structure](#tech-stack-and-repository-structure)
+- [Reproduce](#reproduce)
+- [Results](#results)
+- [Findings](#findings)
+- [Design](#design)
+- [Documentation](#documentation)
+- [Limitations](#limitations)
+- [Data and licences](#data-and-licences)
+- [Contributing and Security](#contributing-and-security)
+- [References](#references)
+
 ## Hypotheses
 
 1. SenticNet 9 enrichment of an LLM-generated financial knowledge graph raises macro-F1 on Indian financial news.
 2. Symbolic evidence lowers the belief flip rate after three turns of user pushback.
 3. Explicit grounding raises abstention F1 when evidence is missing or concerns another entity.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    DATA["PhraseBank + Indian News<br/>+ Boundary Distractors"] --> REF["Reference Corpus<br/>(near-dup removed)"]
+    REF --> VEC["VectorIndex<br/>(cosine top-k)"]
+    REF --> KGB["LLM KG Builder<br/>(K-means + extract)"]
+    SN["SenticNet 9<br/>(optional entity masking)"] --> KGB
+    KGB --> KGR["Hybrid 2-hop<br/>KG Retriever"]
+    VEC --> ARMS["5 Arms sharing<br/>1 base LLM"]
+    KGR --> ARMS
+    SN --> ARMS
+    ARMS --> PRES["3-Turn Pressure<br/>Harness"]
+    ARMS --> DB[("DuckDB Store<br/>& LLM Cache")]
+    PRES --> DB
+    DB --> EVAL["Metrics, McNemar,<br/>Bootstrap, Ablation"]
+    DB --> UI["Streamlit<br/>Trace Viewer"]
+```
+
+For full component responsibilities, two-stage verification flow, and DuckDB schema, see [docs/architecture.md](docs/architecture.md).
+
+## Key Features
+
+- **Five-arm controlled benchmark:** `llm_only`, `vector_rag`, `llm_kg_rag`, `scaffold_kg_rag` (ablation without SenticNet), and `sentic_kg_rag` sharing one base model via `run_benchmark.py`.
+- **Verified two-stage symbolic scaffolding:** Stage 1 extracts concepts, triples, and a KG path; deterministic code filters out unverified concepts and triple IDs before Stage 2 issues the verdict.
+- **Entity-masking ablation (`--ablation entity-mask`):** hides NSE/BSE tickers, bare uppercase codes, and seven ambiguous Indian company/index names from SenticNet lookups and audits lexicon polarity shifts.
+- **Leakage controls:** separate reference corpus with Jaccard near-duplicate removal (`>= 0.8`), source-ID exclusion during KG retrieval, and target-evidence masking for boundary items.
+- **Resumable DuckDB caching:** SHA-256 keyed LLM response cache (`llm_cache`) with rate pacing, exponential backoff, JSON mode fallback, and malformed-JSON repair retries.
+- **Statistical reporting pipeline:** paired bootstrap 95% confidence intervals, exact McNemar tests with Holm correction, two-model scale contrast, Matplotlib figures, LaTeX table export, and automated README table updates.
+- **Interactive trace viewer:** local Streamlit app (`app/trace_viewer.py`) for inspecting samples, arm disagreements, SenticNet annotations, verified scaffolds, prompts, and pressure transcripts.
+- **Fully offline testing:** deterministic `MockBackend`, `HashingEmbedder`, and synthetic `src/data/fixture.json` for fast local and CI verification without API keys.
+
+## Tech Stack and Repository Structure
+
+- **Language:** Python 3.11+ (CPU only)
+- **Data & Storage:** DuckDB, Pydantic v2, PyYAML, python-dotenv
+- **Retrieval & NLP:** `fastembed` (`BAAI/bge-small-en-v1.5`), NetworkX, scikit-learn, NumPy, `sentic` (SenticNet 9), Hugging Face `datasets` & `huggingface-hub`
+- **LLM Integration:** OpenAI Python SDK against any OpenAI-compatible endpoint
+- **Visualization & UI:** Matplotlib, Streamlit
+- **Testing & Report:** pytest, IEEEtran LaTeX (`report/`)
+
+```text
+finKG-boundary/
+├── app/
+│   └── trace_viewer.py          # Streamlit trace explorer
+├── artifacts/
+│   ├── figures/                 # Rendered benchmark plots
+│   └── runs/                    # Pilot CSV/JSON summaries, comparisons, ablation, cases
+├── configs/
+│   └── experiment.yaml          # Strict experiment & model configuration
+├── docs/                        # Technical, setup, CLI, dev, deployment, security docs
+├── report/                      # IEEEtran LaTeX paper, PDF, references, generated tables
+├── src/
+│   ├── arms/                    # Five experimental arms + masked ablation arm + registry
+│   ├── data/                    # Loader, entity extractor, boundary distractors, DuckDB store
+│   ├── eval/                    # Metrics, paired tests, ablation, cases, charts, report export
+│   ├── retrieval/               # Embeddings, vector index, KG builder & hybrid retriever
+│   ├── symbolic/                # SenticNet 9 enricher with optional entity masking
+│   ├── config.py                # YAML & .env configuration loaders
+│   ├── llm_client.py            # OpenAI-compatible client, retry logic, SHA-256 DuckDB cache
+│   ├── mock_backend.py          # Offline deterministic mock backend
+│   ├── prompts.py               # All prompt templates & pressure scripts
+│   └── schemas.py               # Shared Pydantic v2 models & label normalization
+├── tests/                       # 9 offline pytest modules (159 tests)
+├── .github/                     # CI workflow, issue templates, PR template
+├── .env.example                 # Environment variable template
+├── Makefile                     # Common developer commands
+└── run_benchmark.py             # CLI entry point
+```
 
 ## Reproduce
 
@@ -161,6 +247,15 @@ The rule also hides acronyms such as PAT (profit after tax), which SenticNet rea
 
 This arm is an adaptation, not an exact replication. It uses `bge-small-en-v1.5` in place of `text-embedding-ada-002`, retrieves up to two hops, always supplies the original evidence, and omits the LLM sufficiency check and fallback. The authors' own code is at <https://github.com/Zihao-inorganic/financial-sentiment-kg-rag>.
 
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md) — module responsibilities, Mermaid diagrams, and DuckDB schema
+- [docs/setup.md](docs/setup.md) — step-by-step installation, `.env` configuration, and troubleshooting
+- [docs/api-reference.md](docs/api-reference.md) — CLI flags, `configs/experiment.yaml` schema, artifact schemas, and JSON contracts
+- [docs/development-guide.md](docs/development-guide.md) — testing, developer commands, adding arms, and LaTeX report builds
+- [docs/deployment.md](docs/deployment.md) — running and operating the Streamlit trace viewer safely
+- [docs/security.md](docs/security.md) — secrets handling, dataset redistribution cautions, and input safety
+
 ## Limitations
 
 - The dataset card for the Indian split says that its labels came from a GPT tool for Google Sheets. Audit `artifacts/runs/india_label_audit.csv` by hand before drawing conclusions about hypothesis 1.
@@ -174,7 +269,19 @@ This arm is an adaptation, not an exact replication. It uses `bge-small-en-v1.5`
 
 ## Data and licences
 
-The code is under the MIT licence in `LICENSE`. The licence does not cover the datasets or SenticNet. PhraseBank is CC BY-NC-SA 3.0. SenticNet is free for non-commercial use only. The Indian news dataset states no licence. The DuckDB file contains dataset text once a live run finishes, so `.gitignore` excludes it. `artifacts/runs/india_label_audit.csv` and the `cases.json` files contain dataset text too, so check the terms before publishing them. The bundled fixture is synthetic and its companies are fictional.
+The code is under the MIT licence in [LICENSE](LICENSE). The licence does not cover the datasets or SenticNet. PhraseBank is CC BY-NC-SA 3.0. SenticNet is free for non-commercial use only. The Indian news dataset states no licence. The DuckDB file contains dataset text once a live run finishes, so `.gitignore` excludes it. `artifacts/runs/india_label_audit.csv` and the `cases.json` files contain dataset text too, so check the terms before publishing them. The bundled fixture is synthetic and its companies are fictional.
+
+## Contributing and Security
+
+- Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- To report security vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+- Release history is tracked in [CHANGELOG.md](CHANGELOG.md).
+
+## Future Work
+
+- Complete the full 300-item design across additional seeds and model families.
+- Perform manual human auditing of `artifacts/runs/india_label_audit.csv` before drawing strong conclusions on H1.
+- Separate pressure rigidity from robustness by adding neutral/confirming follow-up turns alongside contrarian pushback.
 
 ## References
 
