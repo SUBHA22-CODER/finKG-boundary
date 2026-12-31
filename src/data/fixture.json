@@ -1,0 +1,98 @@
+{
+  "evaluation": {
+    "phrasebank": {
+      "positive": [
+        "Nordvik Oyj reported that quarterly operating profit rose to EUR 14 million from EUR 9 million.",
+        "Halden Shipping won a five-year contract that strengthened its order backlog by 18 percent.",
+        "Kestrel Paper said net sales increased 12 percent on strong demand for packaging board.",
+        "Lumenor Systems raised its full-year guidance after record orders in the third quarter.",
+        "Tavast Steel improved its operating margin to 11 percent as energy costs declined."
+      ],
+      "negative": [
+        "Brevik Foods said quarterly net loss widened to EUR 6 million from EUR 2 million.",
+        "Orrin Textiles will cut 140 jobs because orders fell sharply in its home market.",
+        "Saimaa Glass issued a profit warning after weak demand hurt its construction unit.",
+        "Pellworm Energy reported that operating profit dropped 31 percent from a year earlier.",
+        "Arden Telecom suspended its dividend after revenue declined for a fourth quarter."
+      ],
+      "neutral": [
+        "Vestergaard Tools will publish its interim report on 24 October at 8 am.",
+        "Marlow Logistics has its head office in Tampere and employs about 900 people.",
+        "Rosendal Media appointed Anna Berg as general counsel with effect from 1 March.",
+        "Corvin Marine operates terminals in six countries around the Baltic Sea.",
+        "Ilmari Software said the annual general meeting will be held in Helsinki."
+      ]
+    },
+    "india_market": {
+      "positive": [
+        "Suryoday Motors posted a 22 percent rise in quarterly profit on strong festive demand.",
+        "Kaveri Pharma shares gained 6 percent after the regulator approved its new generic drug.",
+        "Deccan Cements won a Rs 850 crore highway order and raised its volume guidance.",
+        "Malabar Finance said asset quality improved as gross bad loans declined to 1.9 percent.",
+        "Aravali Foods reported record revenue as rural demand improved after a good monsoon."
+      ],
+      "negative": [
+        "Vindhya Power reported a quarterly loss of Rs 210 crore as fuel costs surged.",
+        "Konkan Airways shares fell 9 percent after the airline cut its capacity forecast.",
+        "Sabarmati Textiles was downgraded by a rating agency because of weak cash flow.",
+        "Godavari Bank said slippages rose sharply and net interest margin declined.",
+        "Nilgiri Realty missed its debt repayment, and lenders warned of a default."
+      ],
+      "neutral": [
+        "Chambal Chemicals will consider its quarterly results at a board meeting on 28 July.",
+        "Satpura Infra has shifted its registered office from Nagpur to Pune.",
+        "Zanskar Retail named Meera Iyer as company secretary with effect from April.",
+        "Mahanadi Ports operates three terminals on the eastern coast.",
+        "Tungabhadra Tyres fixed 12 August as the record date for its annual meeting."
+      ]
+    }
+  },
+  "reference": {
+    "phrasebank": {
+      "positive": [
+        "Falster Pumps said operating profit increased to EUR 8 million on higher volumes.",
+        "Ostrava Cables won a grid contract worth EUR 45 million from a national operator.",
+        "Hanko Marine reported strong growth in service sales and improved its margin.",
+        "Birka Retail raised its dividend after net profit grew 15 percent.",
+        "Savonia Foods said exports increased as demand improved in northern Europe."
+      ],
+      "negative": [
+        "Lindqvist Paper closed a mill because demand for newsprint fell again.",
+        "Turku Metals said net profit declined 24 percent on weak export orders.",
+        "Jutland Motors reported a loss after restructuring costs surged.",
+        "Vaasa Electric cut its sales forecast because of delays in two projects.",
+        "Skagen Travel warned that weak bookings would hurt its full-year earnings."
+      ],
+      "neutral": [
+        "Espoo Networks will move its Oulu staff to a new office building in May.",
+        "Karelia Forest owns about 120 thousand hectares of woodland.",
+        "Aland Ferries said its financial statements will be available on its website.",
+        "Porvoo Design has changed the ticker symbol of its ordinary share.",
+        "Lahti Instruments makes measuring devices for laboratories and universities."
+      ]
+    },
+    "india_market": {
+      "positive": [
+        "Narmada Steel posted record quarterly volumes and said its margin improved.",
+        "Coromandel Tech won a multi-year contract from a European bank.",
+        "Periyar Agro shares gained after the company reported strong seed demand.",
+        "Krishna Housing Finance said loan growth improved and bad loans declined.",
+        "Betwa Auto raised its export target after a rise in two-wheeler orders."
+      ],
+      "negative": [
+        "Yamuna Telecom reported a wider loss as subscriber numbers fell.",
+        "Teesta Hydro shares fell after floods damaged a project and costs surged.",
+        "Palar Leather said export orders declined and margins were weak.",
+        "Hooghly Jute cut production because raw material shortages hurt its mills.",
+        "Sutlej Bank was fined by the regulator and warned of higher provisions."
+      ],
+      "neutral": [
+        "Luni Salt will hold its annual general meeting by video conference.",
+        "Beas Logistics operates 40 warehouses across northern states.",
+        "Indravati Paper has appointed new statutory auditors for five years.",
+        "Gomti Dairy will announce its quarterly results on 5 November.",
+        "Bhima Engineering has listed its shares on a second domestic exchange."
+      ]
+    }
+  }
+}

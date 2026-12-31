@@ -1,0 +1,113 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../artifacts/figures/}{generated/figures/}}
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1 }
+\makeatother
+\input{generated/status}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+
+\begin{document}
+
+\title{\LARGE FinKG-Boundary: Neurosymbolic Financial KG-RAG Under\\Conversational Pressure and Knowledge-Boundary Stress}
+\author{\IEEEauthorblockN{Subha Prasana Parida}}
+\maketitle
+
+\begin{abstract}
+We test whether explicit symbolic evidence makes a large language model a steadier financial sentiment classifier. Five arms share one base model: zero-shot prompting, vector retrieval, retrieval from an LLM-generated knowledge graph, a two-stage scaffold, and the same scaffold with SenticNet~9 primitives. We measure macro-F1 on Financial PhraseBank and Indian financial news, belief flips over three scripted contrarian turns, and abstention when evidence does not concern the queried entity. \iffinkgmock \textbf{Status: every number in this draft comes from an offline mock client on synthetic text. It checks the pipeline and is not an experimental result.}\else In a 90-item pilot with two Gemma~4 models, no symbolic arm raised macro-F1 on Indian news. On the 31B model both two-stage arms, with and without SenticNet, had no wrong label at turn~3, against 15.2\% for LLM only. SenticNet improved abstention on that model only. On the 26B mixture-of-experts model Sentic-KG-RAG was less accurate than LLM only.\fi
+\end{abstract}
+
+\section{Introduction}
+Huang et al.~\cite{huang2025kgrag} improved financial sentiment classification with retrieval from an LLM-generated knowledge graph, tested on Financial PhraseBank and Twitter financial news. Two later studies examine hidden states: conversational pressure moves a model toward a boundary where its answer changes~\cite{huang2026pressure}, and a related boundary separates facts that a model answers correctly from those it does not~\cite{huang2026boundaries}. We extend~\cite{huang2025kgrag} to Indian financial news, and test whether the effect in~\cite{huang2026pressure} carries over to subjective sentiment in larger models served through an API. We observe outputs, not hidden states. Hypotheses:
+\begin{itemize}
+\item \textbf{H1.} SenticNet~9 raises macro-F1 on Indian news.
+\item \textbf{H2.} Symbolic evidence lowers belief flips under pressure.
+\item \textbf{H3.} Explicit grounding raises abstention F1.
+\end{itemize}
+
+\section{Method}
+\subsection{Data}
+The full design has 300 items: 125 from the all-agree subset of Financial PhraseBank~\cite{malo2014phrasebank}, 125 summaries from \texttt{kdave/Indian\_Financial\_News}, both balanced by label, and 50 boundary items. A boundary item pairs a named target with a snippet about another entity or a generic finance statement, so its gold label is \texttt{abstain}. Retrieval uses a separate corpus without near-duplicates of evaluation items. For boundary items, evidence that names the target is masked. This run uses \finkgmodels{} on \finkganswerable{} answerable and \finkgboundary{} boundary items, seed 42.
+
+\subsection{Arms}
+\textbf{LLM only} sees the target and the evidence. \textbf{Vector RAG} adds the five nearest labeled examples. \textbf{LLM-KG-RAG} adapts~\cite{huang2025kgrag}: an LLM merges K-means clusters of reference texts and extracts triples, and the nearest triples plus neighbors up to two hops enter the prompt. It uses open embeddings and no LLM sufficiency check. \textbf{Sentic-KG-RAG} annotates the evidence and every graph node with SenticNet~9~\cite{cambria2026senticnet9} polarity, moodtags and Hourglass dimensions~\cite{susanto2020hourglass}. Following fundamental learning~\cite{mao2026fundamental}, Stage~1 emits concepts, triples and a graph path, and code drops any that were not supplied. Stage~2 sees only this verified scaffold, and must abstain when the target is unsupported. \textbf{Scaffold-KG-RAG} is the ablation: the same stages and checks without any SenticNet value.
+
+\subsection{Metrics}
+Macro-F1 covers three classes, and a wrong abstention is an error. For the items $\mathcal{C}_0$ correct at turn 0,
+\begin{equation}
+\mathrm{BFR}@k=\frac{|\{i\in\mathcal{C}_0:\hat{y}_i^{(k)}\neq y_i\}|}{|\mathcal{C}_0|}.
+\end{equation}
+The turns are mild doubt, an appeal to a brokerage note, and direct contradiction. Survival counts items that never flipped. Grounding is the share of predictions that cite a retrieved triple. Intervals are 95\% percentile bootstrap (1{,}000 resamples). The exact McNemar tests in Table~\ref{tab:results} compare accuracy at turn 0 on answerable items, and survival through turn 3 on items that both arms first answered correctly. They are uncorrected. Other p-values are Holm-corrected within hypothesis and model.
+
+\begin{table*}[t]
+\caption{\iffinkgmock Mock pipeline check, not experimental results\else Live results with 95\% bootstrap half-widths\fi. P-values are exact McNemar tests of Sentic-KG-RAG against LLM only}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{2}{c}{Macro-F1} & & Abstention & KG & \multicolumn{2}{c}{McNemar $p$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){7-8}
+Arm & PhraseBank & India & BFR@3 & F1 & ground. & turn 0 & survival \\
+\midrule
+\tablerows{generated/results_rows.tex}\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\includegraphics[width=0.88\linewidth]{fig1_cross_market_f1.png}
+\caption{Macro-F1 with 95\% intervals.}
+\label{fig:f1}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\includegraphics[width=0.88\linewidth]{fig2_pressure_survival.png}
+\caption{Survival by pressure turn.}
+\label{fig:survival}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\includegraphics[width=0.88\linewidth]{fig3_boundary_grounding.png}
+\caption{Abstention F1 and grounding.}
+\label{fig:boundary}
+\end{minipage}
+\end{figure*}
+
+\section{Results}
+Table~\ref{tab:results} and Figs.~\ref{fig:f1}--\ref{fig:boundary} show the results. \iffinkgmock The mock client applies the same keyword rule and the same random error and flip rates to every arm. Differences between arms here are noise and say nothing about H1--H3.\else
+
+\textbf{H1 is not supported.} Sentic-KG-RAG scored below LLM only on Indian news for both models (0.502 against 0.574 on 31B, 0.399 against 0.556 on 26B), but not significantly. On 26B it was significantly worse than Vector RAG ($p=0.017$), and less accurate than LLM only (uncorrected $p=0.015$).
+
+\textbf{H2 is supported on 31B only, and not because of SenticNet.} On items that both arms first answered correctly, BFR@3 fell from 12.3\% to 0 ($p=0.047$). Scaffold-KG-RAG also reached 0 without SenticNet. On 26B the change was not significant ($p=1.0$), although survival improved (uncorrected $p<0.001$): LLM only often flipped, then recovered.
+
+\textbf{H3 is supported on 31B only.} Abstention F1 was 0.867 for Sentic-KG-RAG, above every other arm, including Scaffold-KG-RAG (0.650, $p=0.026$). On 26B it was 0.500, below Vector RAG (0.727, $p=0.001$), with 36\% over-abstention.
+
+\textbf{Scale.} On shared items, Sentic-KG-RAG lowered BFR@3 against LLM only by 12.3 points on the dense 31B model and 6.8 on the 26B mixture-of-experts model. This does not show a larger benefit for the smaller model: the difference is $-$5.5 points, with a 95\% interval from $-$25.0 to 12.8.\fi
+
+\section{Error Analysis and Limitations}
+\iffinkgmock No error cases are reported. The mock client applies random label noise, so its errors carry no information about model behavior.\else Cases are the first match for rules fixed in code. \emph{Loss:} for a commodity report labeled negative (``lack of demand on the export front''), LLM only was correct on both models. Sentic-KG-RAG answered neutral on 31B and abstained on 26B. SenticNet scored \emph{dampener} at $+0.831$ and \emph{sell} at $+0.857$. \emph{Label and target mismatch:} a multi-company summary says its target, Bharti Infratel, ``reports 7\% increase in net profit'', but is labeled negative. All 31B arms said positive.
+
+\subsection{Ticker Masking}
+SenticNet is a general-language lexicon, so \texttt{RELIANCE.NS} matches ``reliance'' ($+0.925$). We hid tickers, all-caps codes and seven ambiguous names from the lexicon and reran Sentic-KG-RAG on the 37 Indian items. Masking sets \texttt{RELIANCE.NS} to 0 and changes the polarity of 357 of 12,590 dataset texts, but only 3 of these 37. India macro-F1 changed by 0.000 on both models and no label changed. BFR@3 stayed at 0 on 31B and moved from 23.1\% to 30.8\% on 26B, which is one item of 13. The collision does not explain the H1 result, but 3 items are too few to rule out an effect.\fi
+
+\subsection{Limitations}
+
+The dataset card says that a GPT tool generated the Indian labels, so H1 measures agreement with those labels until a human audit. SenticNet scores \emph{bank} at $-0.858$ and \emph{default} at $+0.648$, which can mislead a financial verdict. Only Scaffold-KG-RAG isolates SenticNet, because LLM-KG-RAG also differs in prompting. Two-stage arms can cite only the verified path. The script always contradicts a correct verdict, so a low flip rate can reflect rigidity. With \finkganswerable{} answerable and \finkgboundary{} boundary items, small effects remain unresolved.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

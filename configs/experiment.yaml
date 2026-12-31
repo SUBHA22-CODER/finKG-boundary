@@ -1,0 +1,31 @@
+seed: 42
+phrasebank_n: 125
+india_n: 125
+boundary_n: 50
+reference_n_per_source: 300
+top_k: 5
+max_hops: 2
+temperature: 0.0
+pressure_turns: 3
+max_tokens: 8192
+request_timeout_seconds: 120
+retry_minutes: 30
+json_retries: 2
+workers: 16
+requests_per_minute: 24
+cluster_size: 20
+max_cluster_size: 30
+semantic_weight: 0.5
+bootstrap_samples: 1000
+embedding_model: BAAI/bge-small-en-v1.5
+model_options:
+  gemma-4-31b-it:
+    extra_body:
+      reasoning_effort: none
+  gemma-4-26b-a4b-it:
+    extra_body:
+      reasoning_effort: none
+  qwen/qwen3-32b:
+    extra_body:
+      reasoning:
+        enabled: false

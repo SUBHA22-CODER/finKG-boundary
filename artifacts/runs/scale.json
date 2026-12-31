@@ -1,0 +1,14 @@
+[
+  {
+    "metric": "bfr_at_3_reduction",
+    "focus": "sentic_kg_rag",
+    "baseline": "llm_only",
+    "first_model": "gemma-4-31b-it",
+    "second_model": "gemma-4-26b-a4b-it",
+    "first_reduction": 0.12280701754385964,
+    "second_reduction": 0.06818181818181818,
+    "difference": -0.054625199362041466,
+    "ci_low": -0.2497123015873016,
+    "ci_high": 0.12772684391080613
+  }
+]

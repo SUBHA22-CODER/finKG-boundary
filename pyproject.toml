@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finkg-boundary"
+version = "0.1.0"
+description = "Neurosymbolic financial KG-RAG under conversational pressure and knowledge-boundary stress"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb>=1.1",
+  "networkx>=3.4",
+  "pydantic>=2.7",
+  "openai>=1.50",
+  "sentic>=0.0.9",
+  "fastembed>=0.4",
+  "datasets>=3.0",
+  "huggingface-hub>=0.24",
+  "scikit-learn>=1.5",
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+  "streamlit>=1.38",
+  "pyyaml>=6.0",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.setuptools.package-data]
+"src.data" = ["fixture.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,3 @@
+model_name,n_india,macro_f1_unmasked,macro_f1_masked,macro_f1_delta,macro_f1_delta_ci_low,macro_f1_delta_ci_high,masked_only_correct,unmasked_only_correct,mcnemar_p,bfr_at_3_unmasked,bfr_at_3_masked,bfr_at_3_delta,n_shared_pressure,bfr_at_3_shared_delta,bfr_at_3_shared_p,n_text_polarity_changed,n_symbolic_input_changed,n_label_changed
+gemma-4-31b-it,37,0.5020424836601308,0.5020424836601308,0.0,0.0,0.0,0,0,1.0,0.0,0.0,0.0,20,0.0,1.0,3,4,0
+gemma-4-26b-a4b-it,37,0.3985042735042734,0.3985042735042734,0.0,0.0,0.0,0,0,1.0,0.23076923076923078,0.3076923076923077,0.07692307692307693,13,0.07692307692307693,1.0,3,4,0
